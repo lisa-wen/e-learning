@@ -50,7 +50,8 @@ def get_tools():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     emb = embedding_functions.SentenceTransformerEmbeddingFunction(
         model_name="jinaai/jina-embeddings-v2-base-de",
-        device=device
+        device=device,
+        trust_remote_code=True
     )
     print("Using device:", device)
 
