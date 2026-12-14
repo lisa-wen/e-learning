@@ -35,8 +35,8 @@ if "messages" not in st.session_state:
 @st.cache_resource(show_spinner=False)
 def get_base_llm():
     return ChatOpenAI(
-        api_key=os.getenv("OPENROUTER_API_KEY"),
-        #api_key=st.secrets["OPENROUTER_API_KEY"],
+        #api_key=os.getenv("OPENROUTER_API_KEY"),
+        api_key=st.secrets["OPENROUTER_API_KEY"],
         base_url="https://openrouter.ai/api/v1",
         model=MODEL_NAME,
         streaming=True,
