@@ -7,7 +7,7 @@ from langchain_core.messages import SystemMessage, AnyMessage, HumanMessage, AIM
 from langchain_openai import ChatOpenAI
 from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.graph import StateGraph, END
-import torch
+#import torch
 from message_handler import MessageHandler
 from search_tool import SearchTool
 import chromadb
@@ -16,11 +16,6 @@ from dotenv import load_dotenv
 from operator import add
 from itertools import chain
 from langchain_core.messages import AIMessage, AIMessageChunk
-import resource
-
-def mem(label):
-    print(label, round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), "MB", flush=True)
-mem("Nach Imports")
 
 
 load_dotenv()
@@ -53,18 +48,24 @@ def get_base_llm():
 @st.cache_resource(show_spinner=False)
 def get_tools():
     client = chromadb.PersistentClient(path="./chroma_neu")
-    device = "cuda" if torch.cuda.is_available() else "cpu"
-    emb = embedding_functions.SentenceTransformerEmbeddingFunction(
-        model_name="jinaai/jina-embeddings-v2-base-de",
-        device=device,
-        trust_remote_code=True
+    #device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = "cpu"
+    # emb = embedding_functions.SentenceTransformerEmbeddingFunction(
+    #     model_name="jinaai/jina-embeddings-v2-base-de",
+    #     device=device,
+    #     trust_remote_code=True
+    # )
+    emb = embedding_functions.OpenAIEmbeddingFunction(
+        api_key=st.secrets["OPENROUTER_API_KEY"],
+        #api_key=os.getenv("OPENROUTER_API_KEY"),
+        api_base="https://openrouter.ai/api/v1",
+        model_name="openai/text-embedding-3-small"
     )
     print("Using device:", device)
 
     collection = client.get_or_create_collection(
         "verfahrenstechnik",
         embedding_function=emb)
-    mem("Nach Modell")
 
     search_tool = SearchTool(collection)
     return [search_tool]
