@@ -17,6 +17,12 @@ from operator import add
 from itertools import chain
 from langchain_core.messages import AIMessage, AIMessageChunk
 
+def mem(label):
+    print(label, round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), "MB", flush=True)
+mem("Start")
+import resource
+mem("Nach Imports")
+
 load_dotenv()
 FAQ = True
 SYSTEM_PROMPT=("Du bist ein freundlicher Lern-Assistent. Nimm das "
@@ -58,6 +64,7 @@ def get_tools():
     collection = client.get_or_create_collection(
         "verfahrenstechnik",
         embedding_function=emb)
+    mem("Nach Modell")
 
     search_tool = SearchTool(collection)
     return [search_tool]
