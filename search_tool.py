@@ -38,7 +38,7 @@ class SearchTool(BaseTool):
         try:
             results = self.collection.query(
                 query_texts=[query],
-                n_results=15,
+                n_results=5,
             )
             #print(results)
             return process_results(results)

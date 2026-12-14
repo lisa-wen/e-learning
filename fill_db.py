@@ -12,13 +12,22 @@ client = chromadb.PersistentClient(path="./chroma_db")
 
 # Deutsche Embeddings von JinAI benutzen (https://huggingface.co/jinaai/jina-embeddings-v2-base-de)
 emb = embedding_functions.SentenceTransformerEmbeddingFunction(
-    model_name="jinaai/jina-embeddings-v2-base-de"
+    model_name="jinaai/jina-embeddings-v2-base-de",
+    trust_remote_code=True
 )
 
 # Kollektion erstellen
 collection = client.get_or_create_collection(
     name="studienberatung",
     embedding_function=emb,
+    configuration={
+        "hnsw": {
+            "space": "cosine",
+            "num_threads": 1,
+            "ef_construction": 200,
+            "ef_search": 200,
+        }
+    },
 )
 
 # Dokumente in die Datenbank laden
@@ -27,7 +36,7 @@ directory_path = 'documents'
 identifier=0
 for filename in os.listdir(directory_path):
     file_path = os.path.join(directory_path, filename)
-    with open(file_path, 'r') as file:
+    with open(file_path, 'r', encoding="utf8") as file:
         content = file.read()
     identifier += 1
     document = Document(
@@ -46,7 +55,7 @@ collection.add(
 
 # Datenbank abfragen
 results = collection.query(
-    query_texts=["Ist es sinnvoll, zu studieren?"],
+    query_texts=["Ist ein Studium lohnenswert?"],
     n_results=2,
 )
 
