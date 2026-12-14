@@ -16,12 +16,12 @@ from dotenv import load_dotenv
 from operator import add
 from itertools import chain
 from langchain_core.messages import AIMessage, AIMessageChunk
+import resource
 
 def mem(label):
     print(label, round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), "MB", flush=True)
-mem("Start")
-import resource
 mem("Nach Imports")
+
 
 load_dotenv()
 FAQ = True
